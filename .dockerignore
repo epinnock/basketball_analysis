@@ -1,0 +1,36 @@
+# Exclude large or unnecessary files from the Docker build context
+models/
+input_videos/
+output_videos/
+training_notebooks/
+
+# Caches and temp files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+
+# VCS and IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# Media/data
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.zip
+*.tar
+*.tar.gz
+
+# Stubs and runtime artifacts
+stubs/
+
+
+

@@ -14,8 +14,13 @@ class BallTracker:
     This class provides methods to detect the ball in video frames, process detections
     in batches, and refine tracking results through filtering and interpolation.
     """
-    def __init__(self, model_path):
-        self.model = YOLO(model_path) 
+    def __init__(self, model_path, device=None, use_half=None, batch_size=20):
+        # Device selection: prefer CUDA if available
+        self.device = device if device is not None else ("cuda:0" if torch.cuda.is_available() else "cpu")
+        # Half precision only on CUDA
+        self.use_half = use_half if use_half is not None else ("cuda" in str(self.device))
+        self.batch_size = batch_size
+        self.model = YOLO(model_path)
 
     def detect_frames(self, frames):
         """

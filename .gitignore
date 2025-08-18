@@ -2,3 +2,8 @@ __pycache__/
 *.pt
 *.avi
 *.pkl
+output_videos/
+.venv/
+models/
+.venv39/
+.DS_Store
