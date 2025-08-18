@@ -1,4 +1,5 @@
 from ultralytics import YOLO
+import torch
 import supervision as sv
 import sys 
 sys.path.append('../')
@@ -10,7 +11,10 @@ class CourtKeypointDetector:
     The CourtKeypointDetector class uses a YOLO model to detect court keypoints in image frames. 
     It also provides functionality to draw these detected keypoints on the frames.
     """
-    def __init__(self, model_path):
+    def __init__(self, model_path, device=None, use_half=None, batch_size=20):
+        self.device = device if device is not None else ("cuda:0" if torch.cuda.is_available() else "cpu")
+        self.use_half = use_half if use_half is not None else ("cuda" in str(self.device))
+        self.batch_size = batch_size
         self.model = YOLO(model_path)
     
     def get_court_keypoints(self, frames,read_from_stub=False, stub_path=None):
@@ -33,10 +37,16 @@ class CourtKeypointDetector:
             if len(court_keypoints) == len(frames):
                 return court_keypoints
         
-        batch_size=20
+        batch_size = self.batch_size
         court_keypoints = []
-        for i in range(0,len(frames),batch_size):
-            detections_batch = self.model.predict(frames[i:i+batch_size],conf=0.5)
+        for i in range(0, len(frames), batch_size):
+            detections_batch = self.model.predict(
+                frames[i:i+batch_size],
+                conf=0.5,
+                device=self.device,
+                half=self.use_half,
+                verbose=False,
+            )
             for detection in detections_batch:
                 court_keypoints.append(detection.keypoints)
 
