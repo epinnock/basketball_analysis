@@ -130,7 +130,7 @@ docker run \
   -v $(pwd)/videos:/app/videos \
   -v $(pwd)/output_videos:/app/output_videos \
   basketball-analysis \
-  python main.py videos/input_video.mp4 --output_video output_videos/output_result.avi
+  videos/input_video.mp4 --output_video output_videos/output_result.avi
 ```
 
 ---

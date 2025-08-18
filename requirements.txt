@@ -1,10 +1,14 @@
+# Pinned to CUDA-enabled torch via base image; match versions with project
 numpy==1.24.4
 opencv_python==4.9.0.80
-opencv_python_headless==4.8.0.74
+opencv_python_headless==4.10.0.84
 pandas==2.0.3
 Pillow==11.1.0
 roboflow==1.1.51
 supervision==0.25.1
-torch==2.2.0
+# torch, torchvision and torchaudio come preinstalled in the base image
+# If you need specific versions, uncomment and ensure CUDA build:
+# torch==2.2.0
 transformers==4.46.3
 ultralytics==8.3.67
+

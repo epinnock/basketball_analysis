@@ -1,4 +1,5 @@
 from ultralytics import YOLO
+import torch
 import supervision as sv
 import sys 
 sys.path.append('../')
@@ -11,14 +12,20 @@ class PlayerTracker:
     This class combines YOLO object detection with ByteTrack tracking to maintain consistent
     player identities across frames while processing detections in batches.
     """
-    def __init__(self, model_path):
+    def __init__(self, model_path, device=None, use_half=None, batch_size=20):
         """
         Initialize the PlayerTracker with YOLO model and ByteTrack tracker.
 
         Args:
             model_path (str): Path to the YOLO model weights.
+            device (str | torch.device, optional): e.g. "cuda:0" or "cpu". Defaults to auto.
+            use_half (bool, optional): Use half precision on CUDA. Defaults to auto.
+            batch_size (int, optional): Batch size for batched prediction.
         """
-        self.model = YOLO(model_path) 
+        self.device = device if device is not None else ("cuda:0" if torch.cuda.is_available() else "cpu")
+        self.use_half = use_half if use_half is not None else ("cuda" in str(self.device))
+        self.batch_size = batch_size
+        self.model = YOLO(model_path)
         self.tracker = sv.ByteTrack()
 
     def detect_frames(self, frames):
@@ -31,10 +38,16 @@ class PlayerTracker:
         Returns:
             list: YOLO detection results for each frame.
         """
-        batch_size=20 
-        detections = [] 
-        for i in range(0,len(frames),batch_size):
-            detections_batch = self.model.predict(frames[i:i+batch_size],conf=0.5)
+        batch_size = self.batch_size
+        detections = []
+        for i in range(0, len(frames), batch_size):
+            detections_batch = self.model.predict(
+                frames[i:i+batch_size],
+                conf=0.5,
+                device=self.device,
+                half=self.use_half,
+                verbose=False,
+            )
             detections += detections_batch
         return detections
 

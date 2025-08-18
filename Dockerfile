@@ -1,16 +1,17 @@
-FROM python:3.9-slim
+FROM pytorch/pytorch:2.2.0-cuda12.1-cudnn8-devel
 
 WORKDIR /app
 
-# Install system dependencies
+# System deps for OpenCV and video I/O
 RUN apt-get update && apt-get install -y \
-    libgl1-mesa-glx \
+    libgl1 \
     libglib2.0-0 \
+    ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the application
 COPY . .
