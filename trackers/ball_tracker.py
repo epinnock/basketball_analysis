@@ -1,4 +1,5 @@
 from ultralytics import YOLO
+import torch
 import supervision as sv
 import numpy as np
 import pandas as pd

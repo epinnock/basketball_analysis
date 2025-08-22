@@ -130,9 +130,17 @@ docker run \
   -v $(pwd)/videos:/app/videos \
   -v $(pwd)/output_videos:/app/output_videos \
   basketball-analysis \
-  videos/input_video.mp4 --output_video output_videos/output_result.avi
+  python main.py videos/input_video.mp4 --output_video output_videos/output_result.avi
 ```
 
+
+```bash
+docker run --rm --gpus all \
+  -v $(pwd)/input_videos:/app/input_videos \
+  -v $(pwd)/output_videos:/app/output_videos \
+  -v $(pwd)/models:/app/models \
+  basketball-analysis /app/input_videos/vid_4.mp4 --output_video /app/output_videos/out_3.mp4
+```
 ---
 
 ## 🏰 Project Structure

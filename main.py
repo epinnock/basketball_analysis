@@ -1,9 +1,7 @@
 import os
 import argparse
 from utils import read_video, save_video
-from trackers import PlayerTracker, BallTracker
 from team_assigner import TeamAssigner
-from court_keypoint_detector import CourtKeypointDetector
 from ball_aquisition import BallAquisitionDetector
 from pass_and_interception_detector import PassAndInterceptionDetector
 from tactical_view_converter import TacticalViewConverter
@@ -23,8 +21,13 @@ from configs import(
     PLAYER_DETECTOR_PATH,
     BALL_DETECTOR_PATH,
     COURT_KEYPOINT_DETECTOR_PATH,
-    OUTPUT_VIDEO_PATH
+    OUTPUT_VIDEO_PATH,
+    PLAYER_DETECTOR_TYPE,
+    BALL_DETECTOR_TYPE,
+    COURT_KEYPOINT_DETECTOR_TYPE
 )
+from models.factory import DetectorFactory
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Basketball Video Analysis')
@@ -35,18 +38,29 @@ def parse_args():
                         help='Path to stub directory')
     return parser.parse_args()
 
+
 def main():
     args = parse_args()
     
     # Read Video
     video_frames = read_video(args.input_video)
     
-    ## Initialize Tracker
-    player_tracker = PlayerTracker(PLAYER_DETECTOR_PATH)
-    ball_tracker = BallTracker(BALL_DETECTOR_PATH)
-
-    ## Initialize Keypoint Detector
-    court_keypoint_detector = CourtKeypointDetector(COURT_KEYPOINT_DETECTOR_PATH)
+    # Initialize Trackers using factory pattern
+    player_tracker = DetectorFactory.create_player_detector(
+        PLAYER_DETECTOR_TYPE, 
+        PLAYER_DETECTOR_PATH
+    )
+    
+    ball_tracker = DetectorFactory.create_ball_detector(
+        BALL_DETECTOR_TYPE, 
+        BALL_DETECTOR_PATH
+    )
+    
+    # Initialize Keypoint Detector using factory pattern
+    court_keypoint_detector = DetectorFactory.create_court_keypoint_detector(
+        COURT_KEYPOINT_DETECTOR_TYPE, 
+        COURT_KEYPOINT_DETECTOR_PATH
+    )
 
     # Run Detectors
     player_tracks = player_tracker.get_object_tracks(video_frames,
@@ -58,7 +72,8 @@ def main():
                                                  read_from_stub=True,
                                                  stub_path=os.path.join(args.stub_path, 'ball_track_stubs.pkl')
                                                 )
-    ## Run KeyPoint Extractor
+    
+    # Run KeyPoint Extractor
     court_keypoints_per_frame = court_keypoint_detector.get_court_keypoints(video_frames,
                                                                     read_from_stub=True,
                                                                     stub_path=os.path.join(args.stub_path, 'court_key_points_stub.pkl')
@@ -116,17 +131,17 @@ def main():
     tactical_view_drawer = TacticalViewDrawer()
     speed_and_distance_drawer = SpeedAndDistanceDrawer()
 
-    ## Draw object Tracks
+    # Draw object Tracks
     output_video_frames = player_tracks_drawer.draw(video_frames, 
                                                     player_tracks,
                                                     player_assignment,
                                                     ball_aquisition)
     output_video_frames = ball_tracks_drawer.draw(output_video_frames, ball_tracks)
 
-    ## Draw KeyPoints
+    # Draw KeyPoints
     output_video_frames = court_keypoint_drawer.draw(output_video_frames, court_keypoints_per_frame)
 
-    ## Draw Frame Number
+    # Draw Frame Number
     output_video_frames = frame_number_drawer.draw(output_video_frames)
 
     # Draw Team Ball Control
@@ -146,7 +161,7 @@ def main():
                                                          player_speed_per_frame
                                                          )
 
-    ## Draw Tactical View
+    # Draw Tactical View
     output_video_frames = tactical_view_drawer.draw(output_video_frames,
                                                     tactical_view_converter.court_image_path,
                                                     tactical_view_converter.width,
@@ -160,6 +175,6 @@ def main():
     # Save video
     save_video(output_video_frames, args.output_video)
 
+
 if __name__ == '__main__':
     main()
-    
